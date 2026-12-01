@@ -278,7 +278,7 @@ details{margin-top:12px;font-size:13px;color:var(--mute)}summary{cursor:pointer;
       <h2>President's signal</h2>
       <div id="signal"><div class="empty">Press <b>Find me a good entry</b> or ask for a style. The agents backtest their strategies over 2 years, check which ones have a setup right now, simulate it, and the president approves the best one for Telegram.</div></div>
     </section>
-    <section class="panel">
+    <section class="panel" hidden style="display:none">
       <h2>Strategy leaderboard: 2-year backtest</h2>
       <p class="hint" id="range" style="margin:0 0 10px">Not tested yet.</p>
       <div class="scroll" id="board"><div class="empty">No backtest yet.</div></div>
@@ -1187,7 +1187,7 @@ function jEval(j){
 }
 function liveCard(rows){
   const live=getData(pair).src==='live',P=(n,d)=>d?Math.round(n/d*100)+'%':'–',cell=(n,d,c)=>`<td class="${c}"><b>${P(n,d)}</b><small>${n}</small></td>`;
-  const tabs=`<div class="stab" role="group" aria-label="Results"><button data-m="live" aria-pressed="${STATS_MODE==='live'}">Live</button><button data-m="bt" aria-pressed="${STATS_MODE==='bt'}">Backtest</button></div>`;
+  const tabs='';STATS_MODE='live';
   let body='',foot='';
   if(STATS_MODE==='live'){
     const mine=JOURNAL.filter(j=>j.pair===pair);
@@ -1204,7 +1204,7 @@ function liveCard(rows){
       return `<tr><td>${k}</td>${cell(b.wins,b.N,'up')}${cell(b.tp2n,b.N,'up')}${cell(b.tp3n,b.N,'up')}${cell(b.losses,b.N,'dn')}${cell(b.be||0,b.N,'fl')}</tr><tr class="sub"><td></td><td colspan="5">${esc(name)} · ${b.N} trades</td></tr>`}).join('');
     foot=`Backtest over ${bt.range?Math.round((bt.range[1]-bt.range[0])/864e5):730} days of past prices.`;
   }
-  return `<div class="ac stats"><h3>Results by target${tabs}</h3><table class="wl"><thead><tr><th>TF</th><th>TP1</th><th>TP2</th><th>TP3</th><th>SL</th><th>BE</th></tr></thead><tbody>${body}</tbody></table>
+  return `<div class="ac stats"><h3>Live results by target${tabs}</h3><table class="wl"><thead><tr><th>TF</th><th>TP1</th><th>TP2</th><th>TP3</th><th>SL</th><th>BE</th></tr></thead><tbody>${body}</tbody></table>
     <p>${foot} TP1/TP2/TP3: share of trades that reached each target. SL: stopped before TP1 (full loss). BE: reached TP1, then came back to entry (half already banked).</p></div>`;
 }
 $('auto').addEventListener('click',e=>{const b=e.target.closest('.stab button');if(!b)return;STATS_MODE=b.dataset.m;const el=document.querySelector('.ac.stats');if(el)el.outerHTML=liveCard(AUTO_ROWS)});
@@ -1224,6 +1224,14 @@ function renderAuto(rows){AUTO_ROWS=rows;autoTrack(rows);if(getData(pair).src===
     if(best&&best.j.d==='GO'){c=best;st='<span class="st ok">Approved · enter now</span>';cls='go';note=STB[c.sid].name}
     else if(pb&&pb.inZone&&pb.j.d==='GO'){c=pb;st='<span class="st ok">Approved · price is in the zone</span>';cls='go';note='Pullback: '+pb.tags.join(' + ')}
     else if(pb){c=pb;st='<span class="st wait">Limit · wait for the price</span>';cls='lim';note='Pullback: '+pb.tags.join(' + ')+' · '+(pb.inZone?'in the zone, not approved yet':pb.away.toFixed(1)+' ATR away')}
+    const tk=[...MYT].reverse().find(m=>m.pair===pair&&m.tf===x.k&&(m.filled||m.closed)&&(!m.closed||Date.now()-(m.endT||0)<30*6e4))
+      ||(!c?[...MYT].reverse().find(m=>m.pair===pair&&m.tf===x.k&&!m.filled&&!m.closed):null);   // a waiting limit stays on its card until it is hit or expires
+    if(tk&&(!c||Math.abs(tk.entry-c.entry)>1e-6||tk.filled)){const S=tk.cur||mState(tk),[kk,tt]=trkLabel(tk),bad=tk.closed&&/LOST|INVALID|Expired/.test(tk.result||''),lost=tk.closed&&/LOST/.test(tk.result||'');
+      const L=(k,v,h,x2)=>`<div class="lv"><i>${k}</i>${h?`<b class="${x2?'dn':'up'}">${x2?'HIT ✗':'HIT ✓'}</b>`:`<b>${fmt(v)}</b>`}</div>`;
+      const slTxt=S.ph>=2?`Stop loss (trailed to TP1)`:S.ph>=1?`Stop loss (moved to entry)`:'Stop loss';
+      const msg=bad?`<p class="dn" style="font-weight:700">${lost?'✗ This signal is lost. Do not enter anymore.':/INVALID/.test(tk.result)?'⛔ This signal is invalid: the price left without the entry. Do not enter anymore.':'This signal expired. Do not enter anymore.'}</p>`
+        :S.ph>=2?`<p class="up" style="font-weight:700">🎯 TP2 hit: move your SL to TP1 (${fmt(tk.tp1)}). Your stop is trailing.</p>`:S.ph>=1?`<p class="up" style="font-weight:700">🎯 TP1 hit: place your SL at entry (${fmt(tk.entry)}). The rest is risk-free.</p>`:'';
+      return `<div class="ac ${bad?'':'go'}" data-tf="${x.k}"><h3>${x.style}<span>${x.k}</span></h3><div class="sd ${tk.side>0?'up':'dn'}">${tk.side>0?'BUY':'SELL'}</div><div class="trk ${kk}">${esc(tt)}</div>${L('Entry',tk.entry,S.filled&&!/INVALID|Expired/.test(tk.result||''))}${lost?L('Stop loss',tk.sl0,true,true):L(slTxt,S.stop)}${L('TP1 · 1:'+rrOf({entry:tk.entry,sl0:tk.sl0,tp1:tk.tp1}),tk.tp1,S.ph>=1)}${L('TP2',tk.tp2,S.ph>=2)}${L('TP3',tk.tp3,S.ph>=3)}${msg}<p>Live price ${fmt(S.px)}${S.filled&&!bad?' · '+(S.pr>=0?'+':'')+S.pr.toFixed(2)+'R':''}</p></div>`}
     if(!c)return `<div class="ac" data-tf="${x.k}"><h3>${x.style}<span>${x.k}</span></h3><div class="sd mute">No trade</div><p>Nothing close to the price passed the agents right now.</p></div>`;
     const L=(k,v)=>`<div class="lv"><i>${k}</i><b>${fmt(v)}</b></div>`;
     return `<div class="ac ${cls}" data-tf="${x.k}"><h3>${x.style}<span>${x.k}</span></h3><div class="sd ${c.side>0?'up':'dn'}">${c.side>0?'BUY':'SELL'}</div>${st}${L('Entry',c.entry)}${L('Stop loss',c.stop)}${L('TP1 · 1:'+rrOf(c),c.tp1)}${L('TP2',c.tp2)}${L('TP3',c.tp3)}<p>${esc(note)}</p>${trkBadge(x.k,c)}</div>`}).join('')+liveCard(rows);
@@ -1338,13 +1346,19 @@ try{MYT=JSON.parse(localStorage.getItem(MKEY)||'[]')}catch(e){MYT=[]}
 function mSave(){const txt=JSON.stringify(MYT.slice(-200));try{localStorage.setItem(MKEY,txt)}catch(e){}if(DK&&DIR&&liveOn)DK.fs.writeFile(DIR+'\\mytrades.json',txt).catch(()=>{})}
 function trkFind(p,tf,c){return MYT.find(m=>m.pair===p&&m.tf===tf&&Math.abs(m.entry-c.entry)<1e-6&&m.side===(c.side>0?1:-1))}
 function trkLabel(m){const S=m.cur||mState(m);
-  if(m.closed){return m.result&&/LOST/.test(m.result)?['lost','✗ TRADE LOST · stop loss hit']:m.result&&/Expired/.test(m.result)?['exp','Expired · entry never hit']:['won','✓ '+(m.result||'Closed')]}
-  if(!S.filled)return['conf','✅ CONFIRMED SAFE ENTRY · waiting for price'];if(S.ph>=2)return['tp','🎯 TP2 HIT · SL moved to TP1'];if(S.ph>=1)return['tp','🎯 TP1 HIT · SL moved to entry'];return['run','▶ RUNNING']}
+  if(m.closed){return m.result&&/LOST/.test(m.result)?['lost','✗ SIGNAL LOST · stop loss hit · do not enter anymore']:m.result&&/INVALID/.test(m.result)?['lost','⛔ SIGNAL INVALID · do not enter']:m.result&&/Expired/.test(m.result)?['exp','Expired · entry never hit · do not enter']:['won','✓ '+(m.result||'Closed')]}
+  if(!S.filled)return m.limit?['lim','⏳ LIMIT SET · waiting for the price']:['conf','✅ CONFIRMED SAFE ENTRY · waiting for price'];if(S.ph>=2)return['tp','🎯 TP2 HIT · move your SL to TP1 ('+fmt(m.tp1)+')'];if(S.ph>=1)return['tp','🎯 TP1 HIT · move your SL to entry ('+fmt(m.entry)+')'];return['run','▶ RUNNING']}
 function trkBadge(tf,c){const m=trkFind(pair,tf,c);if(!m)return'';const [k,t]=trkLabel(m);return `<div class="trk ${k}">${esc(t)}</div>`}
 function autoTrack(rows){if(getData(pair).src!=='live')return;
-  for(const r of rows){const a=r.best&&r.best.j&&r.best.j.d==='GO'?r.best:(r.pb&&r.pb.inZone&&r.pb.j&&r.pb.j.d==='GO'?r.pb:null);if(!a||trkFind(pair,r.x.k,a))continue;
-    const B=getData(pair).base;MYT.push({id:pair+r.x.k+Date.now(),pair,tf:r.x.k,side:a.side>0?1:-1,entry:+a.entry,sl0:+a.stop,tp1:+a.tp1,tp2:+a.tp2,tp3:+a.tp3,t:B.t[B.n-1]+B.min*6e4,opened:Date.now(),filled:false,log:[],sent:{},closed:false,auto:true});
-    office.say('boss','Confirmed safe entry!','g',6000)}
+  // bring in every setup the office already showed today (from its journal), so a limit shown earlier still turns RUNNING when hit
+  const d0=Date.now()-864e5;
+  for(const j of JOURNAL){if(j.pair!==pair||j.t<d0||j.st==='expired'||j.st==='closed')continue;
+    if(MYT.some(m=>m.pair===j.pair&&m.tf===j.tf&&m.side===j.side&&Math.abs(m.entry-j.entry)<1e-6))continue;
+    MYT.push({id:'j'+j.id,pair:j.pair,tf:j.tf,side:j.side,entry:+j.entry,sl0:+j.sl,tp1:+j.tp1,tp2:+j.tp2,tp3:+j.tp3,t:j.t,opened:j.t,filled:!!j.filled,log:[],sent:{},closed:false,auto:true,limit:j.src!=='approved'})}
+  for(const r of rows){const go=r.best&&r.best.j&&r.best.j.d==='GO'?r.best:(r.pb&&r.pb.inZone&&r.pb.j&&r.pb.j.d==='GO'?r.pb:null),a=go||r.pb;if(!a||trkFind(pair,r.x.k,a))continue;
+    const sd=a.side>0?1:-1;{const old=MYT.filter(m=>m.pair===pair&&m.tf===r.x.k&&m.side===sd&&!m.filled&&!m.closed&&m.limit);if(old.length>=2)MYT=MYT.filter(m=>m!==old[0])}   // keep the last 2 waiting limits; each turns RUNNING if hit
+    const B=getData(pair).base;MYT.push({id:pair+r.x.k+Date.now(),pair,tf:r.x.k,side:sd,entry:+a.entry,sl0:+a.stop,tp1:+a.tp1,tp2:+a.tp2,tp3:+a.tp3,t:B.t[B.n-1]+B.min*6e4,opened:Date.now(),filled:false,log:[],sent:{},closed:false,auto:true,limit:!go});
+    if(go)office.say('boss','Confirmed safe entry!','g',6000)}
   mSave()}
 function takeTrade(tf){
   const r=(ROWS[pair]||AUTO_ROWS).find(r=>r.x.k===tf);if(!r)return;
@@ -1356,7 +1370,7 @@ function takeTrade(tf){
 function mState(m){
   const B=getData(m.pair).base;let lo=0,hi=B.n;while(lo<hi){const k=(lo+hi)>>1;if(B.t[k]<m.t)lo=k+1;else hi=k}
   const s=m.side;let filled=m.filled,ph=m.phMax||0,stop=ph>=2?m.tp1:ph>=1?m.entry:m.sl0,out='';
-  const step=(h,l)=>{if(out)return;if(!filled){if(s>0?l<=m.entry:h>=m.entry)filled=true;else return}
+  const step=(h,l)=>{if(out)return;if(!filled){if(s>0?l<=m.entry:h>=m.entry)filled=true;else{if(s>0?h>=m.tp1:l<=m.tp1)out='inv';return}}
     if(s>0?l<=stop:h>=stop){out=ph===0?'sl':ph===1?'be':'lk';return}
     if(ph===0&&(s>0?h>=m.tp1:l<=m.tp1)){ph=1;stop=m.entry}
     if(ph===1&&(s>0?h>=m.tp2:l<=m.tp2)){ph=2;stop=m.tp1}
@@ -1384,12 +1398,13 @@ function advise(m,key,text,level,cool){
 }
 function manageTrades(){
   for(const m of MYT){if(m.closed)continue;const S=mState(m);m.cur=S;const F=fmt;if(S.filled)m.filled=true;if(S.ph>(m.phMax||0))m.phMax=S.ph;
-    if(!S.filled){advise(m,'wait',`✅ CONFIRMED SAFE ENTRY: approved by the president. Waiting for the price to reach ${F(m.entry)}. SL ${F(m.sl0)} · TP1 ${F(m.tp1)}.`,'go');
+    if(!S.filled&&S.out==='inv'){advise(m,'inv',`⛔ SIGNAL INVALID: the price reached TP1 (${F(m.tp1)}) without touching the entry. Do not enter anymore. Removed in 30 minutes.`,'bad');m.closed=true;m.result='INVALID · moved without the entry';m.endT=Date.now();continue}
+    if(!S.filled){advise(m,'wait',m.limit?`⏳ LIMIT SET at ${F(m.entry)}. SL ${F(m.sl0)} · TP1 ${F(m.tp1)}. It turns RUNNING the moment the price touches it.`:`✅ CONFIRMED SAFE ENTRY: approved by the president. Waiting for the price to reach ${F(m.entry)}. SL ${F(m.sl0)} · TP1 ${F(m.tp1)}.`,m.limit?'info':'go');
       if(Date.now()-m.opened>TFO[m.tf].hold*TFO[m.tf].min*6e4){m.closed=true;m.result='Expired · entry never hit';m.endT=Date.now();advise(m,'exp','Expired: the price never reached the entry. Removed.','info')}continue}
     advise(m,'fill',`▶ RUNNING: entry hit at ${F(m.entry)}. Stop loss ${F(m.sl0)}.`,'info');
-    if(S.out==='sl'){advise(m,'sl','✗ TRADE LOST: stop loss hit (−1R). It will be removed in 30 minutes.','bad');m.closed=true;m.result='TRADE LOST (−1R)';m.endT=Date.now();continue}
-    if(S.ph>=1)advise(m,'tp1',`🎯 TP1 HIT: take 50% profit, SL moves to entry (${F(m.entry)}). The rest is risk-free.`,'go');
-    if(S.ph>=2)advise(m,'tp2',`🎯 TP2 HIT: take another 25%, SL moves to TP1 (${F(m.tp1)}).`,'go');
+    if(S.out==='sl'){advise(m,'sl','✗ SIGNAL LOST: stop loss hit (−1R). Do not enter this signal anymore. Removed in 30 minutes.','bad');m.closed=true;m.result='TRADE LOST (−1R)';m.endT=Date.now();continue}
+    if(S.ph>=1)advise(m,'tp1',`🎯 TP1 HIT: take 50% profit and move your SL to entry (${F(m.entry)}). The rest is risk-free.`,'go');
+    if(S.ph>=2)advise(m,'tp2',`🎯 TP2 HIT: take another 25% and move your SL to TP1 (${F(m.tp1)}). Your stop is trailing.`,'go');
     if(S.out==='tp3'){advise(m,'tp3','🏆 TP3 HIT: all targets reached!','go');m.closed=true;m.result='TP3 hit · all targets';m.endT=Date.now();continue}
     if(S.out==='be'){advise(m,'be','TP1 banked, the rest closed at break-even. Trade won.','go');m.closed=true;m.result='TP1 hit · rest at entry';m.endT=Date.now();continue}
     if(S.out==='lk'){advise(m,'lk','TP2 banked, the rest closed at TP1. Trade won.','go');m.closed=true;m.result='TP2 hit · rest at TP1';m.endT=Date.now();continue}
@@ -1404,12 +1419,12 @@ function manageTrades(){
   mSave();
 }
 function renderMy(){
-  MYT=MYT.filter(m=>!(m.closed&&/LOST|Expired/.test(m.result||'')&&Date.now()-(m.endT||m.opened)>30*6e4));
+  MYT=MYT.filter(m=>!(m.closed&&/LOST|Expired|INVALID/.test(m.result||'')&&Date.now()-(m.endT||m.opened)>30*6e4));
   const list=MYT.filter(m=>!m.closed||Date.now()-(m.endT||m.opened)<864e5).slice(-12).reverse();$('mytp').hidden=!list.length;if(!list.length)return;
   const F=fmt,tm=t=>new Date(t).toTimeString().slice(0,5);
   $('myt').innerHTML=list.map(m=>{const S=m.cur||mState(m),dec=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
     const [tk,tt]=trkLabel(m),status=`<em class="trk ${tk}">${esc(tt)}</em>`;
-    const last=m.log[0];const tick=(ok,lab,v)=>`<span class="${ok?'hit':''}">${lab} ${dec(v)}${ok?' ✓':''}</span>`;
+    const last=m.log[0];const tick=(ok,lab,v)=>`<span class="${ok?'hit':''}">${lab} ${ok?'HIT ✓':dec(v)}</span>`;
     return `<div class="mt ${m.closed?'done':'on'}"><div class="mth"><b class="${m.side>0?'up':'dn'}">${m.side>0?'BUY':'SELL'} ${m.pair} · ${m.tf}</b><span>${status} · since ${tm(m.opened)}</span>
       <button class="mini" data-mclose="${m.id}">Hide</button></div>
       <div class="mtp"><div><i>Live price</i><b>${dec(S.px)}</b></div><div><i>Profit</i><b class="${S.pr>=0?'up':'dn'}">${S.filled?(S.pr>=0?'+':'')+S.pr.toFixed(2)+'R':'–'}</b></div><div><i>SL now</i><b>${dec(S.stop)}</b></div></div>
