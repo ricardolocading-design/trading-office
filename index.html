@@ -1222,7 +1222,7 @@ function renderAuto(rows){AUTO_ROWS=rows;autoTrack(rows);if(getData(pair).src===
     const tk=[...MYT].reverse().find(m=>m.pair===pair&&m.tf===x.k&&(m.filled||m.closed)&&(!m.closed||Date.now()-(m.endT||0)<30*6e4))
       ||(!c?[...MYT].reverse().find(m=>m.pair===pair&&m.tf===x.k&&!m.filled&&!m.closed):null);   // a waiting limit stays on its card until it is hit or expires
     if(tk&&(!c||Math.abs(tk.entry-c.entry)>1e-6||tk.filled)){const S=tk.cur||mState(tk),[kk,tt]=trkLabel(tk),bad=tk.closed&&/LOST|INVALID|Expired/.test(tk.result||''),lost=tk.closed&&/LOST/.test(tk.result||'');
-      const L=(k,v,h,x2)=>`<div class="lv"><i>${k}</i>${h?`<b class="${x2?'dn':'up'}">${x2?'HIT ✗':'HIT ✓'}</b>`:`<b>${fmt(v)}</b>`}</div>`;
+      const L=(k,v,h,x2)=>`<div class="lv"><i>${k}</i>${h?`<b class="${x2?'dn':'up'}" style="text-align:right;white-space:nowrap">${fmt(v)} <small style="font-size:11px;font-weight:700">${x2?'✗ HIT':'✓ HIT'}</small></b>`:`<b>${fmt(v)}</b>`}</div>`;
       const slTxt=S.ph>=2?`Stop loss (trailed to TP1)`:S.ph>=1?`Stop loss (moved to entry)`:'Stop loss';
       const msg=bad?`<p class="dn" style="font-weight:700">${lost?'✗ This signal is lost. Do not enter anymore.':/INVALID/.test(tk.result)?'⛔ This signal is invalid: the price left without the entry. Do not enter anymore.':'This signal expired. Do not enter anymore.'}</p>`
         :S.ph>=2?`<p class="up" style="font-weight:700">🎯 TP2 hit: move your SL to TP1 (${fmt(tk.tp1)}). Your stop is trailing.</p>`:S.ph>=1?`<p class="up" style="font-weight:700">🎯 TP1 hit: place your SL at entry (${fmt(tk.entry)}). The rest is risk-free.</p>`:'';
