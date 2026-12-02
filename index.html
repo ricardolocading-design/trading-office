@@ -1105,13 +1105,14 @@ const _drawCh0=drawCh;drawCh=function(){_drawCh0();try{
   const isRun=m=>!m.closed&&(m.filled||(m.cur&&m.cur.filled)),mine=MYT.filter(m=>m.pair===pair),rev=[...mine].reverse();
   const COL={conf:'#22c55e',run:'#60a5fa',tp:'#22c55e',won:'#22c55e',lost:'#ef4444',exp:'#9ca3af',lim:'#f0b43c'};let y0=30;
   const badge=(t,col)=>{x.font='700 13px Manrope,system-ui,sans-serif';const w=Math.min(x.measureText(t).width+20,(CH.pw||600)-20);x.fillStyle='rgba(11,15,26,.9)';x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(10,y0,w,26,6):x.rect(10,y0,w,26);x.fill();x.stroke();x.fillStyle=col;x.textBaseline='middle';x.fillText(t,20,y0+13,w-20);y0+=32};
+  {const rT=[...new Set(rev.filter(isRun).map(o=>o.tf))],wN=new Set(rev.filter(o=>!o.closed&&!isRun(o)).map(o=>o.tf)).size;badge(rT.length?`▶ RUNNING NOW: ${rT.join(', ')}${wN?` · ${wN} waiting`:''}`:`No trade running right now${wN?` · ${wN} limit${wN>1?'s':''} waiting for the price`:''}`,rT.length?'#60a5fa':'#9ca3af')}
   const m=rev.find(m=>m.tf===CH.tf&&isRun(m))||rev.find(m=>m.tf===CH.tf&&(!m.closed||Date.now()-(m.endT||0)<30*6e4));
   if(m){const [k,t]=trkLabel(m);badge(CH.tf+' · '+t,COL[k]||'#e5e7eb')}
   const ord=TFS.map(t=>t.k),Y=CH.Y,pw=CH.pw,ph=CH.ph,seen=new Set([CH.tf]);
-  const others=rev.filter(o=>isRun(o)&&!seen.has(o.tf)).sort((a,b)=>ord.indexOf(b.tf)-ord.indexOf(a.tf));
+  const others=rev.filter(o=>!o.closed&&!seen.has(o.tf)).sort((a,b)=>(isRun(b)-isRun(a))||ord.indexOf(b.tf)-ord.indexOf(a.tf));
   for(const o of others){if(seen.has(o.tf))continue;seen.add(o.tf);const S=o.cur||mState(o),[k,t]=trkLabel(o),pr=S.filled?' · '+(S.pr>=0?'+':'')+S.pr.toFixed(2)+'R':'';
     badge(`${o.tf} ${o.side>0?'BUY':'SELL'} ${fmt(o.entry)} · ${t.replace(/ · move.*$/,'')}${pr}`,COL[k]||'#60a5fa');
-    if(Y){x.font='600 11px JetBrains Mono,monospace';x.textBaseline='bottom';
+    if(Y&&isRun(o)){x.font='600 11px JetBrains Mono,monospace';x.textBaseline='bottom';
       for(const [v,lab,c] of [[o.entry,o.tf+' entry','#c4b5fd'],[S.stop,o.tf+' SL','#fca5a5'],[o.tp1,o.tf+' TP1','#86efac'],[o.tp2,o.tf+' TP2','#4ade80']]){const y=Y(v);if(!(y>=0&&y<=ph))continue;
         x.setLineDash([3,5]);x.strokeStyle=c;x.lineWidth=1.2;x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.fillStyle=c;x.fillText(lab+' '+fmt(v),8,y-2)}}}
 }catch(e){}};
