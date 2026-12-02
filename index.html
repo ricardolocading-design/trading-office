@@ -1196,7 +1196,7 @@ function liveCard(rows){
   const tabs=`<span class="stab"><button data-m="day" aria-pressed="${STATS_SPAN==='day'}">Today</button><button data-m="week" aria-pressed="${STATS_SPAN==='week'}">This week</button></span>`;STATS_MODE='live';
   let body='',foot='';
   if(STATS_MODE==='live'){
-    const RP=REPLAY[pair],SPN=sessStart(STATS_SPAN);const mine=RP?RP.list.filter(r=>r.t>=SPN).map(r=>({tf:r.tf,ph:r.ph,st:!r.filled?(r.out?'expired':'pending'):(r.out?'closed':'open'),end:r.out})):JOURNAL.filter(j=>j.pair===pair);
+    const RP=REPLAY[pair],SPN=sessStart(STATS_SPAN);const mine=RP?RP.list.filter(r=>r.t>=SPN).map(r=>({tf:r.tf,ph:r.ph,st:!r.filled?(r.out?'expired':'pending'):(r.out?'closed':'open'),end:r.out})).concat(MYT.filter(m=>m.pair===pair&&m.t>=SPN&&!RP.list.some(r=>r.tf===m.tf&&r.side===m.side&&Math.abs(r.entry-m.entry)<1e-6)).map(m=>{const S=m.closed?null:(m.cur||mState(m)),f=!!(m.filled||(S&&S.filled))&&!/INVALID|Expired/.test(m.result||''),ph=Math.max(m.phMax||0,S?S.ph:0);return{tf:m.tf,ph,st:m.closed?(f?'closed':'expired'):(f?'open':'pending'),end:/LOST/.test(m.result||'')?'sl':/rest at entry/.test(m.result||'')?'be':''}})):JOURNAL.filter(j=>j.pair===pair);
     if(!live&&!mine.length)body='<tr><td colspan="6" class="mute" style="text-align:left;padding:10px 4px">Live results start counting from the moment live prices are on. Every entry the agents post is recorded and tracked.</td></tr>';
     else body=TFS.map(x=>{const f=mine.filter(j=>j.tf===x.k&&j.st!=='pending'&&j.st!=='expired'),dec=f.filter(j=>j.ph>=1||j.st==='closed'),d=dec.length;
       const open=f.filter(j=>j.st==='open'&&j.ph===0).length,wait=mine.filter(j=>j.tf===x.k&&j.st==='pending').length;
