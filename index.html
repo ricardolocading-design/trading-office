@@ -377,10 +377,10 @@ const AG=[
  ['entry','Entry','#4ade80','<path d="M10 7l5 5-5 5M15 12H3M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>'],
  ['exit','Exit','#f87171','<path d="M14 7l-5 5 5 5M9 12h12M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/>'],
  ['tm','Time Machine','#fb923c','<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'],
- ['budget','Budget','#fbbf24','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'],
- ['risk','Risk','#4ade80','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],
+ ['budget','Joselyn','#fbbf24','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'],
+ ['risk','Joya','#4ade80','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],
  ['broker','Broker','#93c5fd','<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'],
- ['alerts','Alerts','#fbbf24','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>']
+ ['alerts','Clarence','#fbbf24','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>']
 ];
 const AGN=Object.fromEntries(AG.map(a=>[a[0],a[1]]));
 const team=new Set(AG.map(a=>a[0]));
@@ -430,7 +430,7 @@ ST.push({id:'lab',name:'Research pick',rule:'The best strategy the Researcher fo
 const STB=Object.fromEntries(ST.map(s=>[s.id,s]));
 
 $('office').innerHTML=AG.map((a,i)=>`<button class="agent" data-id="${a[0]}" aria-pressed="true"><i></i><div class="ic"><svg viewBox="0 0 24 24" style="stroke:${a[2]}">${a[3]}</svg></div><b>${a[1]}</b><span>${esc(STB[a[0]].name)}</span></button>`).join('')+
- `<div class="agent boss" id="boss"><div><svg viewBox="0 0 40 40">${Array.from({length:12},(_,k)=>`<rect x="18.6" y="3" width="2.8" height="13" rx="1.4" fill="#e8825a" transform="rotate(${k*30} 20 20)"/>`).join('')}</svg><b>The President presides</b></div></div>`;
+ `<div class="agent boss" id="boss"><div><svg viewBox="0 0 40 40">${Array.from({length:12},(_,k)=>`<rect x="18.6" y="3" width="2.8" height="13" rx="1.4" fill="#e8825a" transform="rotate(${k*30} 20 20)"/>`).join('')}</svg><b>Jhay-ar presides</b></div></div>`;
 $('segs').innerHTML=AG.map(()=>'<div></div>').join('');
 
 // ---------- the animated office floor ----------
@@ -450,14 +450,14 @@ const office=(()=>{
     ${d.boss?`<rect x="${x0}" y="${d.y-17}" width="${w}" height="34" fill="none" stroke="#e8825a" stroke-width="1.5" ${PX}/>`:''}
     <rect x="${d.x-3}" y="${d.y+3}" width="6" height="5" fill="#2b3550" ${PX}/><rect class="mon" id="mon-${id}" x="${d.x-18}" y="${d.y-16}" width="36" height="20" ${PX}/>
     <rect x="${d.x-14}" y="${d.y+8}" width="28" height="4" fill="#5b6785" ${PX}/><rect x="${d.x+24}" y="${d.y-4}" width="6" height="7" fill="#e5e7eb" ${PX}/><rect x="${d.x-32}" y="${d.y-8}" width="10" height="12" fill="#1f2937" ${PX}/><rect x="${d.x-31}" y="${d.y-7}" width="8" height="4" fill="${['#22d3ee','#fbbf24','#f472b6','#4ade80'][id.length%4]}" ${PX}/>
-    <text class="dl" x="${d.x}" y="${d.r1?d.y-21:d.y+29}" text-anchor="middle"${d.boss?' style="fill:#e8825a"':''}>${d.boss?'PRESIDENT':esc(d.name).toUpperCase()}</text>`};
+    <text class="dl" x="${d.x}" y="${d.r1?d.y-21:d.y+29}" text-anchor="middle"${d.boss?' style="fill:#e8825a"':''}>${d.boss?'JHAY-AR':esc(d.name).toUpperCase()}</text>`};
   const chart=(x,y,col,pts)=>`<polyline points="${pts.map((v,i)=>`${x+6+i*10},${y+38-v}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" ${PX}/>`;
   $('floorSvg').innerHTML=`<defs><pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#10182c"/><path d="M20 0H0V20" fill="none" stroke="#162140"/></pattern>
      <filter id="glow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
    <rect width="1000" height="560" fill="url(#tile)"/>
    <rect width="1000" height="70" fill="#0b1124" ${PX}/><rect y="66" width="1000" height="4" fill="#1c2a50" ${PX}/>${sky}<rect x="556" y="18" width="8" height="8" fill="#fef3c7" ${PX}/>
    ${rug(14,74,348,128,'#fbbf24')}${rug(366,74,340,128,'#4ade80')}${rug(14,232,348,110,'#f472b6')}${rug(366,232,222,110,'#22d3ee')}${rug(592,232,114,110,'#e8825a')}
-   ${sign(130,76,116,'RESEARCH DESK','#fbbf24')}${sign(476,76,120,'STRATEGY DESK','#4ade80')}${sign(84,344,208,'TIME MACHINE &amp; RISK','#f472b6')}${sign(404,344,146,'EXECUTION DESK','#22d3ee')}${sign(594,344,110,"PRESIDENT'S OFFICE",'#e8825a')}
+   ${sign(130,76,116,'RESEARCH DESK','#fbbf24')}${sign(476,76,120,'STRATEGY DESK','#4ade80')}${sign(84,344,208,'TIME MACHINE &amp; RISK','#f472b6')}${sign(404,344,146,'EXECUTION DESK','#22d3ee')}${sign(594,344,110,"JHAY-AR'S OFFICE",'#e8825a')}
    <rect x="735" y="8" width="250" height="58" fill="#0b1020" stroke="#2b3d68" stroke-width="3" ${PX}/>
    <rect x="742" y="13" width="114" height="48" fill="#06140d" ${PX}/>${chart(742,13,'#4ade80',[8,12,10,17,15,22,20,27,25,30,28])}<text x="748" y="24" font-family="Silkscreen,monospace" font-size="8" fill="#4ade80">XAUUSD</text>
    <rect x="864" y="13" width="114" height="48" fill="#171006" ${PX}/>${chart(864,13,'#fbbf24',[10,14,12,16,20,18,24,22,27,26,31])}<text x="870" y="24" font-family="Silkscreen,monospace" font-size="8" fill="#fbbf24">XAUUSD</text>
@@ -490,7 +490,7 @@ const office=(()=>{
   const BODY=['#60a5fa','#fbbf24','#e5e7eb','#a78bfa','#4ade80','#f87171','#fb923c','#facc15','#34d399','#93c5fd','#f472b6'];
   const bots=[...AG.map((a,i)=>({id:a[0],name:a[1]+' · '+STB[a[0]].name,c:BODY[i],s:SKIN[i%5]})),{id:'research',name:'Researcher · strategy lab',c:'#38bdf8',s:SKIN[1]},{id:'usnews',name:'US News Trader · news price action',c:'#f59e0b',s:SKIN[2]},{id:'boss',name:'The President',c:'#e8825a',s:'#ffdbac'}].map((b,i)=>{
     const el=document.createElement('div');el.className='bot';el.title=b.name;
-    el.innerHTML=`<div class="bub"></div>${sprite(b.c,b.id==='boss')}<div class="nm">${esc(b.id==='boss'?'President':AGN[b.id])}</div>`;
+    el.innerHTML=`<div class="bub"></div>${sprite(b.c,b.id==='boss')}<div class="nm">${esc(b.id==='boss'?'Jhay-ar':AGN[b.id])}</div>`;
     $('floor').appendChild(el);
     if(b.id==='boss'){el.classList.add('sit');const s=desks.boss.seat;return {...b,el,bub:el.querySelector('.bub'),x:s[0],y:s[1],spot:null,act:'',path:[],mode:'watch',until:Infinity,arrived:true}}
     const sp=SPOTS[i];sp.by=b.id;
@@ -1038,7 +1038,7 @@ $('file').addEventListener('change',async e=>{
 // ---------- the office chart: candles + every agent's own drawings ----------
 let AUTO_ROWS=[];
 const AGC={research:'#38bdf8',usnews:'#f59e0b',lab:'#38bdf8',scanner:'#60a5fa',news:'#fbbf24',analyst:'#e5e7eb',congress:'#a78bfa',entry:'#4ade80',exit:'#f87171',tm:'#fb923c',budget:'#facc15',risk:'#34d399',broker:'#93c5fd',alerts:'#f472b6'};
-const LAYERS=[['plan','President · trade plan','#e8825a',1],['sig','All agents · signals','#e5e7eb',1],['ema','Analyst · EMAs','#e5e7eb',1],['sr','Entry · support/resistance','#4ade80',1],['fvg','Alerts · FVG + order blocks','#f472b6',1],['dc','Donchian lines','#60a5fa',0],['bb','Exit · Bollinger squeeze','#a78bfa',0],['sw','Exit · swing points','#f87171',0],['st','Risk · Supertrend','#34d399',0]];
+const LAYERS=[['plan','Jhay-ar · trade plan','#e8825a',1],['sig','All agents · signals','#e5e7eb',1],['ema','Analyst · EMAs','#e5e7eb',1],['sr','Entry · support/resistance','#4ade80',1],['fvg','Clarence · FVG + order blocks','#f472b6',1],['dc','Donchian lines','#60a5fa',0],['bb','Exit · Bollinger squeeze','#a78bfa',0],['sw','Exit · swing points','#f87171',0],['st','Joya · Supertrend','#34d399',0]];
 const LON=Object.fromEntries(LAYERS.map(l=>[l[0],!!l[3]]));
 const CH={tf:'H1',bars:140,off:0,mx:-1,my:-1,drag:null,key:'',cache:null,vman:false,vz:1,vy:0};
 $('chTfs').innerHTML=TFS.map(x=>`<button class="tfb" data-tf="${x.k}" aria-pressed="${x.k===CH.tf}">${x.k}</button>`).join('');
@@ -1048,7 +1048,7 @@ const tlabel=(t,full)=>{const s=new Date(t).toISOString();return full?s.slice(0,
 function chData(){const D=getTF(pair,CH.tf);if(!D||D.n<60)return null;const key=pair+CH.tf+D.n+D.t[D.n-1]+getData(pair).src;
   if(CH.key!==key){const st=Math.max(0,D.n-1500),S={t:D.t.slice(st),o:D.o.slice(st),h:D.h.slice(st),l:D.l.slice(st),c:D.c.slice(st),n:D.n-st};CH.cache={S,X:prep(S)};CH.key=key}
   return CH.cache}
-function chTrade(){const r=AUTO_ROWS.find(r=>r.x.k===CH.tf);if(!r)return null;if(r.best&&r.best.j&&r.best.j.d==='GO')return r.best;return r.pb||null}
+function chTrade(){{const m=[...MYT].reverse().find(m=>m.pair===pair&&m.tf===CH.tf&&!m.closed&&(m.filled||(m.cur&&m.cur.filled)));if(m){const S=m.cur||mState(m);return{side:m.side,entry:m.entry,stop:S.stop,sl0:m.sl0,tp1:m.tp1,tp2:m.tp2,tp3:m.tp3,rr:rrOf({entry:m.entry,sl0:m.sl0,tp1:m.tp1}),kind:'run'}}}const r=AUTO_ROWS.find(r=>r.x.k===CH.tf);if(!r)return null;if(r.best&&r.best.j&&r.best.j.d==='GO')return r.best;return r.pb||null}
 function drawCh(){
   const fig=$('cfig'),cv=$('ccv'),W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#0b0f1a';x.fillRect(0,0,W,H);
@@ -1059,7 +1059,7 @@ function drawCh(){
   let lo=Infinity,hi=-Infinity;for(let i=st;i<=end;i++){if(S.l[i]<lo)lo=S.l[i];if(S.h[i]>hi)hi=S.h[i]}
   const tr=LON.plan?chTrade():null;if(tr&&CH.off<10)for(const v of[tr.entry,tr.stop,tr.tp1]){lo=Math.min(lo,v);hi=Math.max(hi,v)}
   const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;if(CH.vman){const mid=(lo+hi)/2+CH.vy*(hi-lo),half=(hi-lo)/2*CH.vz;lo=mid-half;hi=mid+half}
-  const Y=v=>(hi-v)/(hi-lo)*ph,Xc=i=>(i-st0+.5)*cw,tms=TFO[CH.tf].min*6e4,tAt=i=>i<0?S.t[0]+i*tms:i>n-1?S.t[n-1]+(i-n+1)*tms:S.t[i];
+  const Y=CH.Y=v=>(hi-v)/(hi-lo)*ph,Xc=i=>(i-st0+.5)*cw,tms=TFO[CH.tf].min*6e4,tAt=i=>i<0?S.t[0]+i*tms:i>n-1?S.t[n-1]+(i-n+1)*tms:S.t[i];
   x.font='11px JetBrains Mono';x.textBaseline='middle';x.lineWidth=1;const step=niceStep((hi-lo)/6);
   for(let v=Math.ceil(lo/step)*step;v<hi;v+=step){const y=Y(v);x.strokeStyle='#151e33';x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillStyle='#7d8aa8';x.fillText(fmt(v),pw+6,y)}
   const every=Math.max(1,Math.round(110/cw));x.textBaseline='top';x.textAlign='center';
@@ -1089,7 +1089,7 @@ function drawCh(){
   if(LON.sig&&cw>2.5){const tri=(px,py,up,col)=>{x.fillStyle=col;x.beginPath();if(up){x.moveTo(px,py);x.lineTo(px-4,py+7);x.lineTo(px+4,py+7)}else{x.moveTo(px,py);x.lineTo(px-4,py-7);x.lineTo(px+4,py-7)}x.fill()};
     for(let i=Math.max(st,30);i<=end;i++){let up=0,dn=0;for(const s of ST){if(!team.has(s.id)||(s.intraday&&TFO[CH.tf].min>60))continue;const g=s.f(S,X,i);if(!g)continue;
       if(g.side>0)tri(Xc(i),Y(S.l[i])+4+up++*8,true,AGC[s.id]);else tri(Xc(i),Y(S.h[i])-4-dn++*8,false,AGC[s.id])}}}
-  if(tr){const L=[[tr.entry,'#e5e7eb',(tr.side>0?'BUY':'SELL')+' entry',[6,4]],[tr.stop,'#ef4444','SL'],[tr.tp1,'#22c55e','TP1 1:'+rrOf(tr)],[tr.tp2,'#16a34a','TP2'],[tr.tp3,'#15803d','TP3']].map(a=>({v:a[0],col:a[1],lab:a[2],dash:a[3],y:Y(a[0])})).filter(o=>o.y>=-2&&o.y<=ph+2);
+  if(tr){const L=[[tr.entry,'#e5e7eb',(tr.side>0?'BUY':'SELL')+' entry',[6,4]],[tr.stop,'#ef4444','SL'],[tr.tp1,'#22c55e','TP1 1:'+(tr.rr||rrOf(tr))],[tr.tp2,'#16a34a','TP2'],[tr.tp3,'#15803d','TP3']].map(a=>({v:a[0],col:a[1],lab:a[2],dash:a[3],y:Y(a[0])})).filter(o=>o.y>=-2&&o.y<=ph+2);
     for(const o of L){x.setLineDash(o.dash||[]);x.strokeStyle=o.col;x.lineWidth=1.4;x.beginPath();x.moveTo(0,o.y);x.lineTo(pw,o.y);x.stroke()}x.setLineDash([]);x.lineWidth=1;
     L.sort((a,b)=>a.y-b.y);for(let k=1;k<L.length;k++)L[k].ly=Math.max(L[k].y,(L[k-1].ly??L[k-1].y)+19);L[0].ly=L[0].y;
     x.textBaseline='middle';for(const o of L){const ly=o.ly??o.y,t=o.lab+'  '+fmt(o.v),tw=x.measureText(t).width+12;x.fillStyle=o.col;x.fillRect(pw-tw-6,ly-9,tw,18);x.fillStyle='#0b0f1a';x.fillText(t,pw-tw,ly)}}
@@ -1100,10 +1100,21 @@ function drawCh(){
     const i=Math.min(end,Math.max(st,st0+Math.floor(CH.mx/cw)));$('ohlc').textContent=`${pair} ${CH.tf} · ${tlabel(S.t[i],1)} · O ${fmt(S.o[i])}  H ${fmt(S.h[i])}  L ${fmt(S.l[i])}  C ${fmt(S.c[i])}`}
   else $('ohlc').textContent=`${pair} ${CH.tf} · ${fmt(lc)} · ${getData(pair).src==='live'?'live':'sample prices, not real'}`;
 }
-const _drawCh0=drawCh;drawCh=function(){_drawCh0();try{const m=[...MYT].reverse().find(m=>m.pair===pair&&m.tf===CH.tf&&(!m.closed||Date.now()-(m.endT||0)<30*6e4));if(!m)return;
-  const [k,t]=trkLabel(m),cv=$('ccv'),x=cv.getContext('2d'),d=devicePixelRatio||1;x.setTransform(d,0,0,d,0,0);x.font='700 13px Manrope,system-ui,sans-serif';
-  const col={conf:'#22c55e',run:'#60a5fa',tp:'#22c55e',won:'#22c55e',lost:'#ef4444',exp:'#9ca3af'}[k]||'#e5e7eb',w=x.measureText(t).width+20;
-  x.fillStyle='rgba(11,15,26,.9)';x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(10,30,w,28,6):x.rect(10,30,w,28);x.fill();x.stroke();x.fillStyle=col;x.textBaseline='middle';x.fillText(t,20,44)}catch(e){}};
+const _drawCh0=drawCh;drawCh=function(){_drawCh0();try{
+  const cv=$('ccv'),x=cv.getContext('2d'),d=devicePixelRatio||1;x.setTransform(d,0,0,d,0,0);
+  const isRun=m=>!m.closed&&(m.filled||(m.cur&&m.cur.filled)),mine=MYT.filter(m=>m.pair===pair),rev=[...mine].reverse();
+  const COL={conf:'#22c55e',run:'#60a5fa',tp:'#22c55e',won:'#22c55e',lost:'#ef4444',exp:'#9ca3af',lim:'#f0b43c'};let y0=30;
+  const badge=(t,col)=>{x.font='700 13px Manrope,system-ui,sans-serif';const w=Math.min(x.measureText(t).width+20,(CH.pw||600)-20);x.fillStyle='rgba(11,15,26,.9)';x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(10,y0,w,26,6):x.rect(10,y0,w,26);x.fill();x.stroke();x.fillStyle=col;x.textBaseline='middle';x.fillText(t,20,y0+13,w-20);y0+=32};
+  const m=rev.find(m=>m.tf===CH.tf&&isRun(m))||rev.find(m=>m.tf===CH.tf&&(!m.closed||Date.now()-(m.endT||0)<30*6e4));
+  if(m){const [k,t]=trkLabel(m);badge(CH.tf+' · '+t,COL[k]||'#e5e7eb')}
+  const ord=TFS.map(t=>t.k),Y=CH.Y,pw=CH.pw,ph=CH.ph,seen=new Set([CH.tf]);
+  const others=rev.filter(o=>isRun(o)&&!seen.has(o.tf)).sort((a,b)=>ord.indexOf(b.tf)-ord.indexOf(a.tf));
+  for(const o of others){if(seen.has(o.tf))continue;seen.add(o.tf);const S=o.cur||mState(o),[k,t]=trkLabel(o),pr=S.filled?' · '+(S.pr>=0?'+':'')+S.pr.toFixed(2)+'R':'';
+    badge(`${o.tf} ${o.side>0?'BUY':'SELL'} ${fmt(o.entry)} · ${t.replace(/ · move.*$/,'')}${pr}`,COL[k]||'#60a5fa');
+    if(Y){x.font='600 11px JetBrains Mono,monospace';x.textBaseline='bottom';
+      for(const [v,lab,c] of [[o.entry,o.tf+' entry','#c4b5fd'],[S.stop,o.tf+' SL','#fca5a5'],[o.tp1,o.tf+' TP1','#86efac'],[o.tp2,o.tf+' TP2','#4ade80']]){const y=Y(v);if(!(y>=0&&y<=ph))continue;
+        x.setLineDash([3,5]);x.strokeStyle=c;x.lineWidth=1.2;x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.fillStyle=c;x.fillText(lab+' '+fmt(v),8,y-2)}}}
+}catch(e){}};
 let chRaf=0;const chDraw=()=>{cancelAnimationFrame(chRaf);chRaf=requestAnimationFrame(drawCh)};
 $('chTfs').addEventListener('click',e=>{const b=e.target.closest('.tfb');if(!b)return;CH.tf=b.dataset.tf;CH.off=0;document.querySelectorAll('.tfb').forEach(t=>t.setAttribute('aria-pressed',t===b));chDraw()});
 $('chLayers').addEventListener('click',e=>{const b=e.target.closest('.lyr');if(!b)return;LON[b.dataset.l]=!LON[b.dataset.l];b.setAttribute('aria-pressed',LON[b.dataset.l]);chDraw()});
