@@ -585,7 +585,7 @@ function aggregate(B,min){
     else{const j=C.length-1;if(B.h[i]>H[j])H[j]=B.h[i];if(B.l[i]<L[j])L[j]=B.l[i];C[j]=B.c[i]}}
   const F=a=>Float64Array.from(a);return {t:F(T),o:F(O),h:F(H),l:F(L),c:F(C),n:C.length,min};
 }
-function getData(p){return DATA[p]||(DATA[p]={src:'sample',base:genBase(p),tf:{}})}
+function getData(p){if(!PAIRS[p])p='XAUUSD';return DATA[p]||(DATA[p]={src:'sample',base:genBase(p),tf:{}})}
 function getTF(p,k){const d=getData(p);if(!(k in d.tf))d.tf[k]=aggregate(TFO[k].min>=60&&d.base60?d.base60:d.base,TFO[k].min);return d.tf[k]}
 function histFor(k){const D=getTF(pair,k);if(!D)return null;const out=[];for(let i=Math.max(0,D.n-200);i<D.n;i++)out.push({o:D.o[i],h:D.h[i],l:D.l[i],c:D.c[i]});return out}
 
@@ -1157,7 +1157,7 @@ function notifyRows(rows){for(const r of rows){const c=r.best&&r.best.j&&r.best.
   if(DK&&DK.notification)DK.permissions.state('notifications').then(s=>{if(s==='granted')DK.notification.show({body}).catch(()=>{})}).catch(()=>{})}}
 // ---------- live journal: every entry the agents post from today, tracked on the live price ----------
 let JOURNAL=[],JSTART=0,jSaveT=0,STATS_MODE='live';const JKEY='tao-journal-v1';
-function jLoad(txt){try{const o=JSON.parse(txt);if(o&&Array.isArray(o.trades)){JOURNAL=o.trades;JSTART=o.start||0}}catch(e){}}
+function jLoad(txt){try{const o=JSON.parse(txt);if(o&&Array.isArray(o.trades)){JOURNAL=o.trades.filter(j=>j&&PAIRS[j.pair]);JSTART=o.start||0}}catch(e){}}
 try{jLoad(localStorage.getItem(JKEY)||'')}catch(e){}
 function jSave(){clearTimeout(jSaveT);jSaveT=setTimeout(()=>{const txt=JSON.stringify({start:JSTART,trades:JOURNAL.slice(-3000)});
   if(DK&&DIR&&liveOn)DK.fs.writeFile(DIR+'\\journal.json',txt).catch(()=>{});try{localStorage.setItem(JKEY,txt)}catch(e){}},600)}
@@ -1337,7 +1337,7 @@ setTimeout(()=>{const h=new Date().getUTCHours();office.station('usnews',h>=12&&
 
 // ---------- trade manager: the Exit agent monitors the trades you took ----------
 let MYT=[];const MKEY='tao-mytrades-v1',LIVEPX={};
-try{MYT=JSON.parse(localStorage.getItem(MKEY)||'[]')}catch(e){MYT=[]}
+try{MYT=JSON.parse(localStorage.getItem(MKEY)||'[]').filter(m=>m&&PAIRS[m.pair])}catch(e){MYT=[]}
 function mSave(){const txt=JSON.stringify(MYT.slice(-200));try{localStorage.setItem(MKEY,txt)}catch(e){}if(DK&&DIR&&liveOn)DK.fs.writeFile(DIR+'\\mytrades.json',txt).catch(()=>{})}
 function trkFind(p,tf,c){return MYT.find(m=>m.pair===p&&m.tf===tf&&Math.abs(m.entry-c.entry)<1e-6&&m.side===(c.side>0?1:-1))}
 function trkLabel(m){const S=m.cur||mState(m);
