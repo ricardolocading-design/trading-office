@@ -1349,6 +1349,7 @@ setTimeout(()=>{const h=new Date().getUTCHours();office.station('usnews',h>=12&&
 // ---------- trade manager: the Exit agent monitors the trades you took ----------
 let MYT=[];const MKEY='tao-mytrades-v1',LIVEPX={};
 try{MYT=JSON.parse(localStorage.getItem(MKEY)||'[]').filter(m=>m&&PAIRS[m.pair])}catch(e){MYT=[]}
+MYT.forEach(m=>{if(m.closed&&/INVALID/.test(m.result||'')&&!m.reval){m.closed=false;m.result='';m.sent={};m.log=[];m.reval=1}});   // re-check limits the old rule marked invalid too early
 function mSave(){const txt=JSON.stringify(MYT.slice(-200));try{localStorage.setItem(MKEY,txt)}catch(e){}if(DK&&DIR&&liveOn)DK.fs.writeFile(DIR+'\\mytrades.json',txt).catch(()=>{})}
 function trkFind(p,tf,c){return MYT.find(m=>m.pair===p&&m.tf===tf&&Math.abs(m.entry-c.entry)<1e-6&&m.side===(c.side>0?1:-1))}
 function trkLabel(m){const S=m.cur||mState(m);
@@ -1376,7 +1377,7 @@ function takeTrade(tf){
 function mState(m){
   const B=getData(m.pair).base;let lo=0,hi=B.n;while(lo<hi){const k=(lo+hi)>>1;if(B.t[k]<m.t)lo=k+1;else hi=k}
   const s=m.side;let filled=m.filled,ph=m.phMax||0,stop=ph>=2?m.tp1:ph>=1?m.entry:m.sl0,out='';
-  const step=(h,l)=>{if(out)return;if(!filled){if(s>0?l<=m.entry:h>=m.entry)filled=true;else{if(s>0?h>=m.tp1:l<=m.tp1)out='inv';return}}
+  let armed=false;const step=(h,l)=>{if(out)return;if(!filled){if(s>0?l<=m.entry:h>=m.entry)filled=true;else{if(armed&&(s>0?h>=m.tp1:l<=m.tp1))out='inv';else if(s>0?h<m.tp1:l>m.tp1)armed=true;return}}
     if(s>0?l<=stop:h>=stop){out=ph===0?'sl':ph===1?'be':'lk';return}
     if(ph===0&&(s>0?h>=m.tp1:l<=m.tp1)){ph=1;stop=m.entry}
     if(ph===1&&(s>0?h>=m.tp2:l<=m.tp2)){ph=2;stop=m.tp1}
