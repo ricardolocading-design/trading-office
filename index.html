@@ -1105,11 +1105,10 @@ const _drawCh0=drawCh;drawCh=function(){_drawCh0();try{
   const isRun=m=>!m.closed&&(m.filled||(m.cur&&m.cur.filled)),mine=MYT.filter(m=>m.pair===pair),rev=[...mine].reverse();
   const COL={conf:'#22c55e',run:'#60a5fa',tp:'#22c55e',won:'#22c55e',lost:'#ef4444',exp:'#9ca3af',lim:'#f0b43c'};let y0=30;
   const badge=(t,col)=>{x.font='700 13px Manrope,system-ui,sans-serif';const w=Math.min(x.measureText(t).width+20,(CH.pw||600)-20);x.fillStyle='rgba(11,15,26,.9)';x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(10,y0,w,26,6):x.rect(10,y0,w,26);x.fill();x.stroke();x.fillStyle=col;x.textBaseline='middle';x.fillText(t,20,y0+13,w-20);y0+=32};
-  {const rT=[...new Set(rev.filter(isRun).map(o=>o.tf))],wN=new Set(rev.filter(o=>!o.closed&&!isRun(o)).map(o=>o.tf)).size;badge(rT.length?`▶ RUNNING NOW: ${rT.join(', ')}${wN?` · ${wN} waiting`:''}`:`No trade running right now${wN?` · ${wN} limit${wN>1?'s':''} waiting for the price`:''}`,rT.length?'#60a5fa':'#9ca3af')}
-  const m=rev.find(m=>m.tf===CH.tf&&isRun(m))||rev.find(m=>m.tf===CH.tf&&(!m.closed||Date.now()-(m.endT||0)<30*6e4));
+    const m=rev.find(m=>m.tf===CH.tf&&isRun(m))||rev.find(m=>m.tf===CH.tf&&(!m.closed||Date.now()-(m.endT||0)<30*6e4));
   if(m){const [k,t]=trkLabel(m);badge(CH.tf+' · '+t,COL[k]||'#e5e7eb')}
   const ord=TFS.map(t=>t.k),Y=CH.Y,pw=CH.pw,ph=CH.ph,seen=new Set([CH.tf]);
-  const others=rev.filter(o=>!o.closed&&!seen.has(o.tf)).sort((a,b)=>(isRun(b)-isRun(a))||ord.indexOf(b.tf)-ord.indexOf(a.tf));
+  const others=[];
   for(const o of others){if(seen.has(o.tf))continue;seen.add(o.tf);const S=o.cur||mState(o),[k,t]=trkLabel(o),pr=S.filled?' · '+(S.pr>=0?'+':'')+S.pr.toFixed(2)+'R':'';
     badge(`${o.tf} ${o.side>0?'BUY':'SELL'} ${fmt(o.entry)} · ${t.replace(/ · move.*$/,'')}${pr}`,COL[k]||'#60a5fa');
     if(Y&&isRun(o)){x.font='600 11px JetBrains Mono,monospace';x.textBaseline='bottom';
@@ -1194,15 +1193,15 @@ function jEval(j){
 }
 function liveCard(rows){
   const live=getData(pair).src==='live',P=(n,d)=>d?Math.round(n/d*100)+'%':'–',cell=(n,d,c)=>`<td class="${c}"><b>${P(n,d)}</b><small>${n}</small></td>`;
-  const tabs='';STATS_MODE='live';
+  const tabs=`<span class="stab"><button data-m="day" aria-pressed="${STATS_SPAN==='day'}">Today</button><button data-m="week" aria-pressed="${STATS_SPAN==='week'}">This week</button></span>`;STATS_MODE='live';
   let body='',foot='';
   if(STATS_MODE==='live'){
-    const mine=JOURNAL.filter(j=>j.pair===pair);
+    const RP=REPLAY[pair],SPN=sessStart(STATS_SPAN);const mine=RP?RP.list.filter(r=>r.t>=SPN).map(r=>({tf:r.tf,ph:r.ph,st:!r.filled?(r.out?'expired':'pending'):(r.out?'closed':'open'),end:r.out})):JOURNAL.filter(j=>j.pair===pair);
     if(!live&&!mine.length)body='<tr><td colspan="6" class="mute" style="text-align:left;padding:10px 4px">Live results start counting from the moment live prices are on. Every entry the agents post is recorded and tracked.</td></tr>';
     else body=TFS.map(x=>{const f=mine.filter(j=>j.tf===x.k&&j.st!=='pending'&&j.st!=='expired'),dec=f.filter(j=>j.ph>=1||j.st==='closed'),d=dec.length;
       const open=f.filter(j=>j.st==='open'&&j.ph===0).length,wait=mine.filter(j=>j.tf===x.k&&j.st==='pending').length;
       return `<tr><td>${x.k}</td>${cell(f.filter(j=>j.ph>=1).length,d,'up')}${cell(f.filter(j=>j.ph>=2).length,d,'up')}${cell(f.filter(j=>j.ph>=3).length,d,'up')}${cell(f.filter(j=>j.end==='sl').length,d,'dn')}${cell(f.filter(j=>j.end==='be').length,d,'fl')}</tr><tr class="sub"><td></td><td colspan="5">${d} decided · ${open} running · ${wait} waiting for the price</td></tr>`}).join('');
-    foot=`Live since ${JSTART?new Date(JSTART).toISOString().slice(0,10):'today'}: every entry the agents posted, tracked on the live price.`;
+    foot=RP?`Rebuilt from the price history since ${new Date(SPN).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})} (market open): every pullback entry the agents posted, checked candle by candle. The same on every phone and computer.`:`Live since ${JSTART?new Date(JSTART).toISOString().slice(0,10):'today'}: every entry the agents posted, tracked on the live price.`;
   }else{
     const bt=BT[pair]||{tf:{}};
     body=rows.map(r=>{const k=r.x.k,row=bt.tf[k]||{};let b=null,name='';
@@ -1214,7 +1213,7 @@ function liveCard(rows){
   return `<div class="ac stats"><h3>Live results by target${tabs}</h3><table class="wl"><thead><tr><th>TF</th><th>TP1</th><th>TP2</th><th>TP3</th><th>SL</th><th>BE</th></tr></thead><tbody>${body}</tbody></table>
     <p>${foot} TP1/TP2/TP3: share of trades that reached each target. SL: stopped before TP1 (full loss). BE: reached TP1, then came back to entry (half already banked).</p></div>`;
 }
-$('auto').addEventListener('click',e=>{const b=e.target.closest('.stab button');if(!b)return;STATS_MODE=b.dataset.m;const el=document.querySelector('.ac.stats');if(el)el.outerHTML=liveCard(AUTO_ROWS)});
+$('auto').addEventListener('click',e=>{const b=e.target.closest('.stab button');if(!b)return;STATS_SPAN=b.dataset.m;const el=document.querySelector('.ac.stats');if(el)el.outerHTML=liveCard(AUTO_ROWS)});
 function statsCard(rows){
   const bt=BT[pair]||{tf:{}};
   const pick=r=>{const k=r.x.k,row=bt.tf[k]||{};if(r.best&&r.best.j&&r.best.j.d==='GO')return[r.best.bt,STB[r.best.sid].name];if(r.pb&&r.pb.bt&&r.pb.bt.N)return[r.pb.bt,'FVG + order block'];const b=Object.values(row).filter(x=>x&&!x.na&&x.N).sort((a,b)=>b.score-a.score)[0];return b?[b,STB[b.sid].name]:[null,'']};
@@ -1250,9 +1249,44 @@ function renderAuto(rows){AUTO_ROWS=rows;autoTrack(rows);if(getData(pair).src===
     const body=`${c.side>0?'BUY':'SELL'} ${pair} ${r.x.style}: entry ${fmt(c.entry)}, SL ${fmt(c.stop)}, TP1 ${fmt(c.tp1)}, TP2 ${fmt(c.tp2)}, TP3 ${fmt(c.tp3)}`;
     office.say('boss','New entry!','g',6000);
     if(DK&&DK.notification)DK.permissions.state('notifications').then(s=>{if(s==='granted')DK.notification.show({body}).catch(()=>{})}).catch(()=>{})}
+  if(live&&Date.now()-replayAt>5*6e4){replayAt=Date.now();setTimeout(runReplay,1500)}
   drawCh();manageTrades();renderMy();if(found&&!running){scene('The watchers found something! Everyone is rushing to their computer to analyze it as a team…');office.alarm()}
 }
 const SEENZ=new Set();
+
+// ---------- replay: rebuild every entry since the market opened from the price history, so every phone and computer shows the same ----------
+let REPLAY={},replayBusy=false,replayAt=0,STATS_SPAN='day';
+function sessStart(span){const now=Date.now(),d=new Date(now);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),23);if(s>now)s-=864e5;
+  if(span==='week')while(new Date(s).getUTCDay()!==0)s-=864e5;return s}
+function replayEval(tr,B,holdMs){let lo=0,hi=B.n;while(lo<hi){const k=(lo+hi)>>1;if(B.t[k]<tr.t)lo=k+1;else hi=k}
+  const s=tr.side;let filled=tr.filled,fillT=filled?tr.t:0,ph=0,stop=tr.stop,out='',armed=false,endT=Infinity;
+  for(let i=lo;i<B.n;i++){const h=B.h[i],l=B.l[i],tt=B.t[i];
+    if(!filled){if(tt>tr.t+holdMs){out='exp';endT=tt;break}if(s>0?l<=tr.entry:h>=tr.entry){filled=true;fillT=tt}
+      else{if(armed&&(s>0?h>=tr.tp1:l<=tr.tp1)){out='inv';endT=tt;break}if(s>0?h<tr.tp1:l>tr.tp1)armed=true;continue}}
+    if(s>0?l<=stop:h>=stop){out=ph===0?'sl':ph===1?'be':'lk';endT=tt;break}
+    if(ph===0&&(s>0?h>=tr.tp1:l<=tr.tp1)){ph=1;stop=tr.entry}
+    if(ph===1&&(s>0?h>=tr.tp2:l<=tr.tp2)){ph=2;stop=tr.tp1}
+    if(ph===2&&(s>0?h>=tr.tp3:l<=tr.tp3)){ph=3;out='tp3';endT=tt;break}
+    if(tt>fillT+holdMs){out='time';endT=tt;break}}
+  return {filled,ph,out,endT}}
+async function runReplay(){if(replayBusy)return;const D0=getData(pair);if(D0.src!=='live')return;replayBusy=true;
+  try{const B=D0.base,start=sessStart('week'),list=[];
+    for(const x of TFS){const D=getTF(pair,x.k);if(!D||D.n<300)continue;const holdMs=x.hold*x.min*6e4,last={};
+      let i0=D.n-1;while(i0>0&&D.t[i0-1]+x.min*6e4>start)i0--;
+      for(let i=Math.max(i0,299);i<D.n-1;i++){if(i%15===0)await sleep(0);
+        const st=Math.max(0,i-599),S={t:D.t.slice(st,i+1),o:D.o.slice(st,i+1),h:D.h.slice(st,i+1),l:D.l.slice(st,i+1),c:D.c.slice(st,i+1),n:i+1-st,min:D.min};
+        const X=prep(S),j=S.n-1,c=S.c[j],P=X.phV,L=X.plV,last2=(A,f)=>A.length>1&&f(A[A.length-1],A[A.length-2]);
+        const struct=last2(P,(a,b)=>a>b)&&last2(L,(a,b)=>a>b)?1:last2(P,(a,b)=>a<b)&&last2(L,(a,b)=>a<b)?-1:0;
+        const score=(c>X.e200[j]?1:-1)+(X.e20[j]>X.e50[j]?1:-1)+struct,dir=score>=2?1:score<=-2?-1:0;if(!dir)continue;
+        const p=pullback(S,X,dir);if(!p)continue;const tPost=D.t[i]+x.min*6e4,prev=last[p.s];
+        if(prev&&(tPost<prev.endT||Math.abs(prev.entry-p.entry)<1e-6))continue;
+        const tr={tf:x.k,side:p.s,entry:p.entry,stop:p.stop,tp1:p.tp1,tp2:p.tp2,tp3:p.tp3,t:tPost,filled:!!p.inZone};Object.assign(tr,replayEval(tr,B,holdMs));last[p.s]=tr;list.push(tr)}}
+    REPLAY[pair]={list,at:Date.now()};
+    for(const r of list){if(!r.filled||r.out)continue;if(MYT.some(m=>m.pair===pair&&m.tf===r.tf&&m.side===r.side&&Math.abs(m.entry-r.entry)<1e-6))continue;
+      MYT.push({id:'r'+pair+r.tf+r.t,pair,tf:r.tf,side:r.side,entry:+r.entry,sl0:+r.stop,tp1:+r.tp1,tp2:+r.tp2,tp3:+r.tp3,t:r.t,opened:r.t,filled:true,phMax:r.ph,log:[],sent:{},closed:false,auto:true,limit:true})}
+    mSave();manageTrades();renderMy();chDraw();
+    const el=document.querySelector('.ac.stats');if(el&&AUTO_ROWS)el.outerHTML=liveCard(AUTO_ROWS);
+  }catch(e){console.error(e)}finally{replayBusy=false}}
 
 // ---------- R&D lab: the Researcher tests new strategies daily; the president decides ----------
 const cc=(D,k,fn)=>{if(D._labN!==D.n){D._lab={};D._labN=D.n}return D._lab[k]||(D._lab[k]=fn())};
